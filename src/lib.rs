@@ -14,15 +14,16 @@ unsafe extern "system" {
         lpOverlapped: *mut c_void,
     ) -> i32;
 }
+const WINMAGICFORCONSOLEFD: u32 = 10;
 
-const STD_INPUT_HANDLE: u32 = -10i32 as u32;
-const STD_OUTPUT_HANDLE: u32 = -11i32 as u32;
-const STD_ERROR_HANDLE: u32 = -12i32 as u32;
+pub const STDINFD: u32 = 0;
+pub const STDOUTFD: u32 = 1;
+pub const ERRORFD: u32 = 2;
 
 #[unsafe(no_mangle)]
-pub extern "C" fn print(buf: *const u8, len: usize) -> i32 {
+pub extern "C" fn print(fd: u32, buf: *const u8, len: usize) -> i32 {
     unsafe {
-        let handle = GetStdHandle(STD_OUTPUT_HANDLE);
+        let handle = GetStdHandle(0u32.wrapping_sub(WINMAGICFORCONSOLEFD + fd));
         if handle == ptr::null_mut() {
             return -1;
         }
