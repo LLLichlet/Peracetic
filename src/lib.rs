@@ -15,7 +15,9 @@ unsafe extern "system" {
     ) -> i32;
 }
 
+const STD_INPUT_HANDLE: u32 = -10i32 as u32;
 const STD_OUTPUT_HANDLE: u32 = -11i32 as u32;
+const STD_ERROR_HANDLE: u32 = -12i32 as u32;
 
 #[unsafe(no_mangle)]
 pub extern "C" fn print(buf: *const u8, len: usize) -> i32 {
