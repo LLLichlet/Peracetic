@@ -20,8 +20,19 @@ pub const STDINFD: u32 = 0;
 pub const STDOUTFD: u32 = 1;
 pub const ERRORFD: u32 = 2;
 
+#[repr(C)]
+pub struct Str {
+    ptr: *const u8,
+    len: usize,
+}
+
 #[unsafe(no_mangle)]
-pub extern "C" fn print(fd: u32, buf: *const u8, len: usize) -> i32 {
+pub extern "C" fn str_from_slice(ptr: *const u8, len: usize) -> Str {
+    Str { ptr, len }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn print(fd: u32, s: Str) -> i32 {
     unsafe {
         let handle = GetStdHandle(0u32.wrapping_sub(WINMAGICFORCONSOLEFD + fd));
         if handle == ptr::null_mut() {
@@ -29,7 +40,7 @@ pub extern "C" fn print(fd: u32, buf: *const u8, len: usize) -> i32 {
         }
 
         let mut written: u32 = 0;
-        let ret = WriteFile(handle, buf, len as u32, &mut written, ptr::null_mut());
+        let ret = WriteFile(handle, s.ptr, s.len as u32, &mut written, ptr::null_mut());
         if ret == 0 {
             return -1;
         }
