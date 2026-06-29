@@ -32,6 +32,38 @@ pub extern "C" fn str_from_slice(ptr: *const u8, len: usize) -> Str {
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn char_ptr_len(ptr: *const u8) -> usize {
+    unsafe {
+        if ptr == ptr::null_mut() {
+            return usize::MAX;
+        }
+
+        let mut len: usize = 0;
+        while *(ptr.add(len)) != 0 {
+            len += 1;
+        }
+
+        len
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn str_from_cstr(ptr: *const u8) -> Str {
+    str_from_slice(ptr, char_ptr_len(ptr))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn str_raw(str: Str) -> *const u8 {
+    str.ptr
+}
+
+
+#[unsafe(no_mangle)]
+pub extern "C" fn str_len(str: Str) -> usize {
+    str.len
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn print(fd: u32, s: Str) -> i32 {
     unsafe {
         let handle = GetStdHandle(0u32.wrapping_sub(WINMAGICFORCONSOLEFD + fd));

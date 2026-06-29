@@ -83,7 +83,9 @@ fn generate() -> String {
 
     h.push('\n');
     h.push_str("#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L\n");
-    for name in ["i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "isize", "usize"] {
+    for name in [
+        "i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "isize", "usize",
+    ] {
         let sz = match name {
             "i8" => mem::size_of::<i8>(),
             "i16" => mem::size_of::<i16>(),

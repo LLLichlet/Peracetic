@@ -12,5 +12,9 @@ _Static_assert(sizeof(Str) == 2 * sizeof(void *), "Str size mismatch");
 #endif
 
 Str str_from_slice(const u8 *ptr, usize len);
+usize char_ptr_len(const u8 *ptr);
+Str str_from_cstr(const u8 *ptr);
+const u8 *str_raw(Str str);
+usize str_len(Str str);
 
 #endif
