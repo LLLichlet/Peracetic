@@ -124,3 +124,45 @@ pub extern "C" fn sv_trim(sv: String_View) -> String_View {
 
     sv_slice(sv, start, end)
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn sv_find(sv: String_View, pat: String_View) -> usize {
+    unsafe {
+        if pat.len == 0 {
+            return 0;
+        }
+
+        if pat.len > sv.len {
+            return usize::MAX;
+        }
+
+        let mut shift: [usize; 256] = [pat.len; 256];
+
+        for i in 0..(pat.len - 1) {
+            let byte = *(pat.ptr.add(i));
+            *shift.get_unchecked_mut(byte as usize) = pat.len - i - 1;
+        }
+
+        let mut pos: usize = 0;
+        while pos <= sv.len - pat.len {
+            let mut j = pat.len - 1;
+            while j > 0 && *(pat.ptr.add(j)) == *(sv.ptr.add(pos + j)) {
+                j -= 1;
+            }
+
+            if j == 0 && *pat.ptr == *(sv.ptr.add(pos)) {
+                return pos;
+            }
+
+            let last_byte = *(sv.ptr.add(pos + pat.len - 1));
+            pos += *shift.get_unchecked(last_byte as usize);
+        }
+    }
+
+    usize::MAX
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn sv_contains(sv: String_View, pat: String_View) -> bool {
+    sv_find(sv, pat) != usize::MAX
+}

@@ -25,5 +25,7 @@ String_View sv_slice(String_View sv, usize start, usize end);
 String_View sv_strip_prefix(String_View sv, String_View pre);
 String_View sv_strip_suffix(String_View sv, String_View suf);
 String_View sv_trim(String_View sv);
+usize sv_find(String_View sv, String_View pat);
+bool sv_contains(String_View sv, String_View pat);
 
 #endif
