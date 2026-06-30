@@ -1,22 +1,19 @@
-//! The defination of fat pointer Str and methods on it.
-
-use std::ptr;
+//! The defination of fat pointer String_View and methods on it.
 
 #[repr(C)]
-pub struct Str {
+pub struct String_View {
     pub ptr: *const u8,
     pub len: usize,
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn str_from_slice(ptr: *const u8, len: usize) -> Str {
-    Str { ptr, len }
+pub extern "C" fn sv_from_slice(ptr: *const u8, len: usize) -> String_View {
+    String_View { ptr, len }
 }
 
-#[unsafe(no_mangle)]
-pub extern "C" fn char_ptr_len(ptr: *const u8) -> usize {
+fn char_ptr_len(ptr: *const u8) -> usize {
     unsafe {
-        if ptr == ptr::null_mut() {
+        if ptr.is_null() {
             return usize::MAX;
         }
 
@@ -30,16 +27,6 @@ pub extern "C" fn char_ptr_len(ptr: *const u8) -> usize {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn str_from_cstr(ptr: *const u8) -> Str {
-    str_from_slice(ptr, char_ptr_len(ptr))
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn str_raw(str: Str) -> *const u8 {
-    str.ptr
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn str_len(str: Str) -> usize {
-    str.len
+pub extern "C" fn sv_from_cstr(ptr: *const u8) -> String_View {
+    sv_from_slice(ptr, char_ptr_len(ptr))
 }

@@ -5,7 +5,7 @@ use winapi::um::processenv::GetStdHandle;
 use winapi::um::fileapi::WriteFile;
 use winapi::shared::minwindef::LPCVOID;
 
-use crate::str::Str;
+use crate::str::String_View;
 
 const WINMAGICFORCONSOLEFD: u32 = 10;
 
@@ -14,10 +14,10 @@ pub const STDOUTFD: u32 = 1;
 pub const ERRORFD: u32 = 2;
 
 #[unsafe(no_mangle)]
-pub extern "C" fn print(fd: u32, s: Str) -> i32 {
+pub extern "C" fn print(fd: u32, s: String_View) -> i32 {
     unsafe {
         let handle = GetStdHandle(0u32.wrapping_sub(WINMAGICFORCONSOLEFD + fd));
-        if handle == ptr::null_mut() {
+        if handle.is_null() {
             return -1;
         }
 

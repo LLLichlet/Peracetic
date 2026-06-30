@@ -8,6 +8,6 @@
 #define STDOUTFD 1
 #define ERRORFD  2
 
-i32 print(u32 fd, const Str s);
+i32 print(u32 fd, String_View s);
 
 #endif
