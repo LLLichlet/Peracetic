@@ -21,5 +21,9 @@ bool sv_is_empty(String_View sv);
 bool sv_eq(String_View sv1, String_View sv2);
 bool sv_starts_with(String_View sv, String_View pre);
 bool sv_ends_with(String_View sv, String_View suf);
+String_View sv_slice(String_View sv, usize start, usize end);
+String_View sv_strip_prefix(String_View sv, String_View pre);
+String_View sv_strip_suffix(String_View sv, String_View suf);
+String_View sv_trim(String_View sv);
 
 #endif

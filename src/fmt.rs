@@ -1,9 +1,9 @@
 //! The format engine.
 
 use std::ptr;
-use winapi::um::processenv::GetStdHandle;
-use winapi::um::fileapi::WriteFile;
 use winapi::shared::minwindef::LPCVOID;
+use winapi::um::fileapi::WriteFile;
+use winapi::um::processenv::GetStdHandle;
 
 use crate::str::String_View;
 

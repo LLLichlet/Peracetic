@@ -34,7 +34,4 @@ typedef unsigned __int128 u128;
 typedef _BitInt(128) i128;
 typedef unsigned _BitInt(128) u128;
 #endif
-
-#define NULL 0
-
 #endif
