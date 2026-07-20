@@ -55,7 +55,7 @@ pub extern "C" fn sv_from_cstr(ptr: *const u8) -> String_View {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn sv_is_nll(sv: String_View) -> bool {
+pub extern "C" fn sv_is_null(sv: String_View) -> bool {
     sv == NULL_SV
 }
 

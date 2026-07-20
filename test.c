@@ -1,0 +1,22 @@
+#include "io.h"
+#include "int.h"
+#include "str.h"
+#include "flag.h"
+
+int main(void)
+{
+    String_View sv = sv_from_cstr((const u8*)"Hello, world\n");
+    bool b1 = sv_starts_with(sv, sv_from_cstr((const u8*)"Hello"));
+    bool b2 = sv_ends_with(sv, sv_from_cstr((const u8*)"world\n"));
+    bool b3 = sv_ends_with(sv, sv_from_cstr((const u8*)"norld\n"));
+    bool b4 = sv_starts_with(sv, sv_from_cstr((const u8*)"hello"));
+
+    u8 buf[256];
+    Io_BufWriter bw;
+    iobw_init(&bw, iow_stdout(), buf, sizeof(buf));
+
+    iw_write(iobw_writer(&bw), sv);
+    iobw_flush(&bw);
+
+    return EXIT_SUCCESS;
+}
