@@ -2,6 +2,7 @@
 #ifndef MODERNC_INT_H
 #define MODERNC_INT_H
 
+#define NULL ((void*)0)
 typedef signed char i8;
 typedef unsigned char u8;
 typedef signed short i16;

@@ -1,6 +1,4 @@
 //! The main lib.
 
-mod fmt;
+mod io;
 mod str;
-
-pub use fmt::{ERRORFD, STDINFD, STDOUTFD};

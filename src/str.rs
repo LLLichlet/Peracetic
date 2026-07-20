@@ -1,4 +1,4 @@
-//! The defination of fat pointer String_View and methods on it.
+//! The definition of fat pointer String_View and methods on it.
 
 use std::ptr;
 
