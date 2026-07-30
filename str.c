@@ -56,6 +56,15 @@ bool sv_eq(String_View sv1, String_View sv2)
     return sv1.ptr == sv2.ptr && sv1.len == sv2.len;
 }
 
+bool sv_cmp(String_View sv1, String_View sv2)
+{
+    if (sv1.len != sv2.len) {
+        return false;
+    }
+
+    return sv_starts_with(sv1, sv2);
+}
+
 bool sv_starts_with(String_View sv, String_View pre)
 {
     if (pre.len > sv.len) {
