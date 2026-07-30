@@ -1,34 +1,44 @@
-RUST_TARGET := x86_64-pc-windows-gnu
-BUILD_DIR  := target/$(RUST_TARGET)/release
-DLL        := $(BUILD_DIR)/peracetic.dll
+CC       := gcc
+CFLAGS   := -Wall -Wextra -Wpedantic -std=c99
+AR       := ar
 
-CC      := gcc
-CFLAGS  := -Wall -Wextra -Wpedantic -std=c99
-LDFLAGS := -L$(BUILD_DIR) -lperacetic
-
-TMP_DIR := $(CURDIR)/.tmp
+TMP_DIR  := $(CURDIR)/.tmp
 export TMP  := $(TMP_DIR)
 export TEMP := $(TMP_DIR)
+
+LIB      := libperacetic.a
+OBJS     := str.o io.o
 
 .PHONY: all lib run clean clean-all
 
 all: test.exe
 
-lib:
-	@mkdir -p $(TMP_DIR)
-	cargo build --release --target $(RUST_TARGET)
+lib: $(LIB)
 
-test.exe: test.c lib
+int.h: gen_int.py
 	@mkdir -p $(TMP_DIR)
-	$(CC) $(CFLAGS) $< $(LDFLAGS) -o $@
+	python gen_int.py --cc $(CC) --out $@
+
+$(LIB): $(OBJS)
+	$(AR) rcs $@ $^
+
+str.o: str.c str.h int.h bool.h
+	@mkdir -p $(TMP_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+io.o: io.c io.h str.h int.h
+	@mkdir -p $(TMP_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+test.exe: test.c $(LIB)
+	@mkdir -p $(TMP_DIR)
+	$(CC) $(CFLAGS) $< -L. -lperacetic -o $@
 
 run: test.exe
-	@cp $(DLL) . 2>/dev/null || true
 	./test.exe
 
 clean:
-	rm -f test.exe peracetic.dll
+	rm -f $(OBJS) $(LIB) test.exe
 	rm -rf $(TMP_DIR)
 
 clean-all: clean
-	cargo clean
