@@ -26,7 +26,7 @@ str.o: str.c str.h slice.h int.h bool.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-io.o: io.c io.h str.h int.h
+io.o: io.c io.h str.h int.h bool.h slice.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 

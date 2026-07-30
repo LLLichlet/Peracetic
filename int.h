@@ -1,5 +1,5 @@
 /* Peracetic is a non-standard C stdlib.
- * Copyright (C) 2026 lllichtet
+ * Copyright (C) 2026 lllichlet
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
