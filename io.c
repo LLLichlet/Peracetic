@@ -139,13 +139,19 @@ static i32 buf_write(void *ctx, const u8 *data, usize len)
 
 Io_Writer iow_stdout(void)
 {
-    Io_Writer w = {stdout_raw(), fd_write};
+    Io_Writer w = {
+        .ctx = stdout_raw(),
+        .write_fn = fd_write,
+    };
     return w;
 }
 
 Io_Writer iow_stderr(void)
 {
-    Io_Writer w = {stderr_raw(), fd_write};
+    Io_Writer w = {
+        .ctx = stderr_raw(),
+        .write_fn = fd_write,
+    };
     return w;
 }
 
@@ -164,7 +170,10 @@ void iobw_init(Io_BufWriter *bw, Io_Writer inner, u8 *buf, usize cap)
 
 Io_Writer iobw_writer(Io_BufWriter *bw)
 {
-    Io_Writer w = {bw, buf_write};
+    Io_Writer w = {
+        .ctx = bw,
+        .write_fn = buf_write,
+    };
     return w;
 }
 
@@ -186,7 +195,10 @@ i32 iobw_flush(Io_BufWriter *bw)
 
 Io_Reader ior_stdin(void)
 {
-    Io_Reader r = {stdin_raw(), fd_read};
+    Io_Reader r = {
+        .ctx = stdin_raw(),
+        .read_fn = fd_read,
+    };
     return r;
 }
 

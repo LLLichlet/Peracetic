@@ -11,11 +11,21 @@ int main(void)
     bool b3 = sv_ends_with(sv, sv_from_cstr((const u8*)"norld\n"));
     bool b4 = sv_starts_with(sv, sv_from_cstr((const u8*)"hello"));
 
-    u8 buf[256];
+    u8 wbuf[256];
+    u8 rbuf[256];
     Io_BufWriter bw;
-    iobw_init(&bw, iow_stdout(), buf, sizeof(buf));
+    iobw_init(&bw, iow_stdout(), wbuf, sizeof(wbuf));
 
     iw_write(iobw_writer(&bw), sv);
+    iobw_flush(&bw);
+
+    usize out_n;
+
+    Io_Reader r = ior_stdin();
+    ir_read(r, rbuf, sizeof(rbuf), &out_n);
+    String_View input = sv_from_slice(rbuf, out_n);
+
+    iw_write(iobw_writer(&bw), input);
     iobw_flush(&bw);
 
     return EXIT_SUCCESS;
