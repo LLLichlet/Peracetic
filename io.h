@@ -26,6 +26,11 @@ typedef struct {
 } Io_Writer;
 
 typedef struct {
+    void *ctx;
+    i32 (*read_fn)(void *ctx, u8 *buf, usize len, usize *out_n);
+} Io_Reader;
+
+typedef struct {
     Io_Writer inner;
     u8 *buf;
     usize cap;
@@ -34,8 +39,10 @@ typedef struct {
 
 Io_Writer iow_stdout(void);
 Io_Writer iow_stderr(void);
+Io_Reader ior_stdin(void);
 
 i32 iw_write(Io_Writer w, String_View s);
+i32 ir_read(Io_Reader r, u8 *buf, usize len, usize *out_n);
 
 void      iobw_init(Io_BufWriter *bw, Io_Writer inner, u8 *buf, usize cap);
 Io_Writer iobw_writer(Io_BufWriter *bw);

@@ -15,7 +15,6 @@
  */
 
 #include "io.h"
-#include <string.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -35,6 +34,22 @@ static i32 fd_write(void *ctx, const u8 *data, usize len)
     return (i32)written;
 }
 
+static i32 fd_read(void *ctx, u8 *buf, usize len, usize *out_n)
+{
+    DWORD nread;
+
+    if (ctx == NULL) {
+        return -1;
+    }
+
+    if (!ReadFile((HANDLE)ctx, buf, (DWORD)len, &nread, NULL)) {
+        return -1;
+    }
+
+    *out_n = (usize)nread;
+    return 0;
+}
+
 static void *stdout_raw(void)
 {
     return (void *)GetStdHandle(STD_OUTPUT_HANDLE);
@@ -45,12 +60,27 @@ static void *stderr_raw(void)
     return (void *)GetStdHandle(STD_ERROR_HANDLE);
 }
 
+static void *stdin_raw(void)
+{
+    return (void *)GetStdHandle(STD_INPUT_HANDLE);
+}
+
 #else /* unix */
 #include <unistd.h>
 
 static i32 fd_write(void *ctx, const u8 *data, usize len)
 {
     return (i32)write((int)(intptr_t)ctx, data, len);
+}
+
+static i32 fd_read(void *ctx, u8 *buf, usize len, usize *out_n)
+{
+    ssize_t n = read((int)(intptr_t)ctx, buf, len);
+    if (n < 0) {
+        return -1;
+    }
+    *out_n = (usize)n;
+    return 0;
 }
 
 static void *stdout_raw(void)
@@ -62,6 +92,11 @@ static void *stderr_raw(void)
 {
     return (void *)(intptr_t)2;
 }
+
+static void *stdin_raw(void)
+{
+    return (void *)(intptr_t)0;
+}
 #endif
 
 static i32 buf_write(void *ctx, const u8 *data, usize len)
@@ -70,7 +105,10 @@ static i32 buf_write(void *ctx, const u8 *data, usize len)
     usize avail = bw->cap - bw->len;
 
     if (len <= avail) {
-        memcpy(bw->buf + bw->len, data, len);
+        usize i;
+        for (i = 0; i < len; i++) {
+            bw->buf[bw->len + i] = data[i];
+        }
         bw->len += len;
         return (i32)len;
     }
@@ -87,7 +125,12 @@ static i32 buf_write(void *ctx, const u8 *data, usize len)
         return bw->inner.write_fn(bw->inner.ctx, data, len);
     }
 
-    memcpy(bw->buf, data, len);
+    {
+        usize i;
+        for (i = 0; i < len; i++) {
+            bw->buf[i] = data[i];
+        }
+    }
     bw->len = len;
     return (i32)len;
 }
@@ -139,4 +182,15 @@ i32 iobw_flush(Io_BufWriter *bw)
     }
 
     return ret;
+}
+
+Io_Reader ior_stdin(void)
+{
+    Io_Reader r = {stdin_raw(), fd_read};
+    return r;
+}
+
+i32 ir_read(Io_Reader r, u8 *buf, usize len, usize *out_n)
+{
+    return r.read_fn(r.ctx, buf, len, out_n);
 }
