@@ -19,21 +19,23 @@
 
 #include "bool.h"
 #include "int.h"
+#include "slice.h"
 
 typedef struct {
-    void* ctx;
-    u8*  (*alloc)(usize len, usize align);
-    bool (*resize)(u8 *mem, usize new_len, usize align);
-    u8*  (*remap)(u8 *mem, usize new_len, usize align);
-    void (*free)(u8 *mem, usize align);
+    void  *ctx;
+    Slice (*alloc)(void *ctx, usize len, usize align);
+    bool  (*resize)(void *ctx, Slice mem, usize new_len, usize align);
+    Slice (*remap)(void *ctx, Slice mem, usize new_len, usize align);
+    void  (*free)(void *ctx, Slice mem, usize align);
 } Alloc;
 
-u8  *alloc_alloc(Alloc a, usize len, usize align);
-bool alloc_resize(Alloc a, u8 *mem, usize new_len, usize align);
-u8  *alloc_remap(Alloc a, u8 *mem, usize new_len, usize align);
-void alloc_free(Alloc a, u8 *mem, usize align);
+Slice alloc_alloc(Alloc a, usize len, usize align);
+bool  alloc_resize(Alloc a, Slice mem, usize new_len, usize align);
+Slice alloc_remap(Alloc a, Slice mem, usize new_len, usize align);
+void  alloc_free(Alloc a, Slice mem, usize align);
 
 Alloc alloc_gpa(void);
 Alloc alloc_arena(usize cap);
+Alloc alloc_page(void);
 
 #endif

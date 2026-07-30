@@ -23,7 +23,10 @@ int main(void)
 
     Io_Reader r = ior_stdin();
     ir_read(r, rbuf, sizeof(rbuf), &out_n);
-    String_View input = sv_from_slice(rbuf, out_n);
+    String_View input = sv_from_slice((Slice){
+            .ptr = rbuf, 
+            .len = out_n,
+        });
 
     iw_write(iobw_writer(&bw), input);
     iobw_flush(&bw);

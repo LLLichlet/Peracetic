@@ -30,15 +30,22 @@ static usize char_ptr_len(const u8 *ptr)
     return len;
 }
 
-String_View sv_from_slice(const u8 *ptr, usize len)
+String_View sv_from_slice(Slice s)
 {
-    String_View sv = {ptr, len};
+    String_View sv = {
+        .ptr = s.ptr,
+        .len = s.len,
+    };
     return sv;
 }
 
 String_View sv_from_cstr(const u8 *ptr)
 {
-    return sv_from_slice(ptr, char_ptr_len(ptr));
+    String_View sv = {
+        .ptr = ptr,
+        .len = char_ptr_len(ptr),
+    };
+    return sv;
 }
 
 bool sv_is_null(String_View sv)

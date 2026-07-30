@@ -7,7 +7,7 @@ export TMP  := $(TMP_DIR)
 export TEMP := $(TMP_DIR)
 
 LIB      := libperacetic.a
-OBJS     := str.o io.o
+OBJS     := str.o io.o alloc.o
 
 .PHONY: all lib run clean clean-all
 
@@ -22,11 +22,15 @@ int.h: gen_int.py
 $(LIB): $(OBJS)
 	$(AR) rcs $@ $^
 
-str.o: str.c str.h int.h bool.h
+str.o: str.c str.h slice.h int.h bool.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 io.o: io.c io.h str.h int.h
+	@mkdir -p $(TMP_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+alloc.o: alloc.c alloc.h slice.h int.h bool.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 

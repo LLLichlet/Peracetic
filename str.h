@@ -19,6 +19,7 @@
 
 #include "int.h"
 #include "bool.h"
+#include "slice.h"
 
 typedef struct {
     const u8 *ptr;
@@ -30,7 +31,7 @@ static const String_View NULL_SV = {
     .len = (usize)-1,
 };
 
-String_View sv_from_slice(const u8 *ptr, usize len);
+String_View sv_from_slice(Slice s);
 String_View sv_from_cstr(const u8 *ptr);
 bool sv_is_null(String_View sv);
 bool sv_is_empty(String_View sv);
