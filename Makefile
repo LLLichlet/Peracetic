@@ -40,5 +40,3 @@ run: test.exe
 clean:
 	rm -f $(OBJS) $(LIB) test.exe
 	rm -rf $(TMP_DIR)
-
-clean-all: clean
