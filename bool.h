@@ -14,15 +14,36 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+/*
+ * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ * |  P e r a c e t i c                                                         |
+ * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ * bool.h — boolean type and literal definitions.
+ *
+ * Defines `bool` as an alias for C99 `_Bool` and provides the familiar
+ * `true` (1) / `false` (0) literals.  This header is intended as the project's
+ * single source of truth for the boolean type — all other modules include it
+ * instead of <stdbool.h> directly.
+ *
+ * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ */
 #ifndef PERATIC_BOOL_H
 #define PERATIC_BOOL_H
 
 /* ==========================================================================
- * Bool type and value
+ * bool
  *
- * Readable bool type and value
+ * Alias for the built-in _Bool type.  Guaranteed to hold 0 or 1.
  * ========================================================================== */
+
 typedef _Bool bool;
+
+/* ==========================================================================
+ * true / false
+ *
+ * Boolean literals.  true expands to 1, false expands to 0.
+ * ========================================================================== */
+
 #define true 1  /* true  */
 #define false 0 /* false */
 

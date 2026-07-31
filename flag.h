@@ -14,16 +14,36 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+/*
+ * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ * |  P e r a c e t i c                                                         |
+ * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ * flag.h — program exit status macros.
+ *
+ * Provides portable, readable names for the two standard program exit codes:
+ * EXIT_SUCCESS (0) and EXIT_FAILURE (1).  These are the values expected by
+ * the host operating system and are suitable for return from main() or
+ * as arguments to exit().
+ *
+ * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ */
 #ifndef PERATIC_FLAG_H
 #define PERATIC_FLAG_H
 
 /* ==========================================================================
- * Return flags
+ * EXIT_SUCCESS
  *
- * Readable flags for program return.
+ * The program completed successfully.
  * ========================================================================== */
 
 #define EXIT_SUCCESS 0 /* The program completed successfully */
+
+/* ==========================================================================
+ * EXIT_FAILURE
+ *
+ * The program completed with failure.
+ * ========================================================================== */
+
 #define EXIT_FAILURE 1 /* The program completed with failure */
 
 #endif
