@@ -2,9 +2,11 @@
 #include "int.h"
 #include "str.h"
 #include "flag.h"
+#include "alloc.h"
 
 int main(void)
 {
+    /*
     String_View sv = sv_from_cstr((const u8*)"Hello, world\n");
     bool b1 = sv_starts_with(sv, sv_from_cstr((const u8*)"Hello"));
     bool b2 = sv_ends_with(sv, sv_from_cstr((const u8*)"world\n"));
@@ -30,6 +32,16 @@ int main(void)
 
     iw_write(iobw_writer(&bw), input);
     iobw_flush(&bw);
+    */
+    Arena_Ctx actx = {0};
+
+    Alloc a = alloc_arena(&actx);
+    alloc_alloc(a, 4096, 1024);
+    alloc_alloc(a, 4096, 1024);
+    alloc_alloc(a, 4096, 1024);
+    Slice s = alloc_alloc(a, 4096, 1024);
+    alloc_resize(a, s, 8192, 1024);
+    alloc_deinit(a);
 
     return EXIT_SUCCESS;
 }

@@ -16,12 +16,12 @@
 
 #include "alloc.h"
 
-// page
-
 static usize align_up(usize n, usize align)
 {
     return (n + align - 1) & ~(align - 1);
 }
+
+// page
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -35,13 +35,12 @@ static usize page_sz(void)
 
 static Slice page_alloc(void *ctx, usize len, usize align)
 {
-    usize n;
     u8 *ptr;
 
     (void)ctx;
     (void)align;
 
-    n = align_up(len, page_sz());
+    usize n = align_up(len, page_sz());
     ptr = (u8 *)VirtualAlloc(
             NULL,
             (SIZE_T)n,
@@ -72,19 +71,16 @@ static void page_free(void *ctx, Slice mem, usize align)
 
 static Slice page_remap(void *ctx, Slice mem, usize new_len, usize align)
 {
-    usize n, copy_len, i;
-    Slice new_mem;
-
     (void)align;
 
-    n = align_up(new_len, page_sz());
+    usize n = align_up(new_len, page_sz());
     if (n == mem.len) return mem;
 
-    new_mem = page_alloc(ctx, n, align);
+    Slice new_mem = page_alloc(ctx, n, align);
     if (!new_mem.ptr) return NULL_SLICE;
 
-    copy_len = mem.len < n ? mem.len : n;
-    for (i = 0; i < copy_len; i++) {
+    usize copy_len = mem.len < n ? mem.len : n;
+    for (usize i = 0; i < copy_len; i++) {
         new_mem.ptr[i] = mem.ptr[i];
     }
 
@@ -108,13 +104,12 @@ static usize page_sz(void)
 
 static Slice page_alloc(void *ctx, usize len, usize align)
 {
-    usize n;
     u8 *ptr;
 
     (void)ctx;
     (void)align;
 
-    n = align_up(len, page_sz());
+    usize n = align_up(len, page_sz());
     ptr = (u8 *)mmap(
             NULL,
             (size_t)n,
@@ -130,7 +125,6 @@ static Slice page_alloc(void *ctx, usize len, usize align)
 
 static bool page_resize(void *ctx, Slice mem, usize new_len, usize align)
 {
-    usize n;
     void *result;
 
     (void)ctx;
@@ -138,7 +132,7 @@ static bool page_resize(void *ctx, Slice mem, usize new_len, usize align)
 
     if (!mem.ptr) return false;
 
-    n = align_up(new_len, page_sz());
+    usize n = align_up(new_len, page_sz());
     if (n == mem.len) return true;
 
     result = mremap(mem.ptr, (size_t)mem.len, (size_t)n, 0);
@@ -156,13 +150,12 @@ static void page_free(void *ctx, Slice mem, usize align)
 
 static Slice page_remap(void *ctx, Slice mem, usize new_len, usize align)
 {
-    usize n;
     void *result;
 
     (void)ctx;
     (void)align;
 
-    n = align_up(new_len, page_sz());
+    usize n = align_up(new_len, page_sz());
     if (n == mem.len) return mem;
 
     result = mremap(mem.ptr, (size_t)mem.len, (size_t)n, MREMAP_MAYMOVE);
@@ -172,6 +165,11 @@ static Slice page_remap(void *ctx, Slice mem, usize new_len, usize align)
 }
 #endif
 
+static void page_deinit(void *ctx)
+{
+    (void)ctx;
+}
+
 Alloc alloc_page(void)
 {
     Alloc a = {
@@ -180,6 +178,140 @@ Alloc alloc_page(void)
         .resize = page_resize,
         .remap = page_remap,
         .free = page_free,
+        .deinit = page_deinit,
+    };
+    return a;
+}
+
+// arena
+
+static Slice arena_alloc(void *ctx, usize len, usize align)
+{
+    Arena_Ctx* actx = (Arena_Ctx*)ctx;
+    usize n = align_up(len, align);
+
+    if (actx->init == NULL) {
+        Slice pmem = alloc_alloc(alloc_page(), n + sizeof(Arena_Pg), align);
+        if (pmem.ptr == NULL) {
+            return NULL_SLICE;
+        }
+
+        Arena_Pg *pg = (Arena_Pg*)pmem.ptr;
+        pg->next = NULL;
+        pg->mem = pmem;
+        pg->off = 0;
+
+        actx->init = pg;
+        actx->curr = pg;
+    }
+
+alloc:
+    {
+        usize needed = sizeof(Arena_Pg) + actx->curr->off;
+        usize aligned = align_up(needed, align);
+        actx->curr->off = aligned - sizeof(Arena_Pg);
+    }
+
+    if (actx->curr->mem.len >= sizeof(Arena_Pg) + actx->curr->off + n) {
+        Slice mem = {
+            .ptr = actx->curr->mem.ptr + sizeof(Arena_Pg) + actx->curr->off,
+            .len = n
+        };
+
+        actx->curr->off += n;
+
+        return mem;
+    }
+
+    {
+        Slice pmem = alloc_alloc(alloc_page(), n + sizeof(Arena_Pg), align);
+        if (pmem.ptr == NULL) {
+            return NULL_SLICE;
+        }
+
+        Arena_Pg *pg = (Arena_Pg*)pmem.ptr;
+        actx->curr->next = pg;
+        pg->next = NULL;
+        pg->mem = pmem;
+        pg->off = 0;
+
+        actx->curr = pg;
+    }
+
+    goto alloc;
+}
+
+static bool arena_resize(void *ctx, Slice mem, usize new_len, usize align)
+{
+    Arena_Ctx* actx = (Arena_Ctx*)ctx;
+    usize n = align_up(new_len, align);
+
+    if (actx->init == NULL) {
+        return false;
+    }
+
+    if (mem.ptr != actx->curr->mem.ptr + sizeof(Arena_Pg) + actx->curr->off - mem.len) {
+        return false;
+    }
+
+    actx->curr->off = actx->curr->off - mem.len + n;
+    return true;
+}
+
+static Slice arena_remap(void *ctx, Slice mem, usize new_len, usize align)
+{
+    Arena_Ctx* actx = (Arena_Ctx*)ctx;
+
+    if (actx->init == NULL) {
+        return NULL_SLICE;
+    }
+
+    Slice new_mem = arena_alloc(ctx, new_len, align);
+
+    if (new_mem.ptr == NULL) {
+        return NULL_SLICE;
+    }
+
+    usize copy_len = mem.len < new_mem.len ? mem.len : new_mem.len;
+    for (usize i = 0; i < copy_len; i++) {
+        new_mem.ptr[i] = mem.ptr[i];
+    }
+
+    return new_mem;
+}
+
+static void arena_free(void *ctx, Slice mem, usize align)
+{
+    (void)ctx;
+    (void)mem;
+    (void)align;
+}
+
+static void arena_deinit(void *ctx)
+{
+    Arena_Ctx *actx = (Arena_Ctx *)ctx;
+    Arena_Pg *pg = actx->init;
+
+    while (pg != NULL) {
+        Arena_Pg *next = pg->next;
+        alloc_free(alloc_page(), pg->mem, 4096);
+        pg = next;
+    }
+
+    actx->init = NULL;
+    actx->curr = NULL;
+}
+
+
+Alloc alloc_arena(void *ctx)
+{
+    Alloc a = {
+        .ctx = ctx,
+        .alloc = arena_alloc,
+        .resize = arena_resize,
+        .remap = arena_remap,
+        .free = arena_free,
+        .deinit = arena_deinit,
     };
     return a;
 }
@@ -204,4 +336,9 @@ Slice alloc_remap(Alloc a, Slice mem, usize new_len, usize align)
 void alloc_free(Alloc a, Slice mem, usize align)
 {
     (*a.free)(a.ctx, mem, align);
+}
+
+void alloc_deinit(Alloc a)
+{
+    (*a.deinit)(a.ctx);
 }

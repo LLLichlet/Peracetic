@@ -27,15 +27,29 @@ typedef struct {
     bool  (*resize)(void *ctx, Slice mem, usize new_len, usize align);
     Slice (*remap)(void *ctx, Slice mem, usize new_len, usize align);
     void  (*free)(void *ctx, Slice mem, usize align);
+    void  (*deinit)(void *ctx);
 } Alloc;
+
+typedef struct Arena_Pg Arena_Pg;
+struct Arena_Pg {
+    Arena_Pg *next;
+    Slice mem;
+    usize off;
+};
+
+typedef struct {
+    Arena_Pg *init;
+    Arena_Pg *curr;
+} Arena_Ctx;
 
 Slice alloc_alloc(Alloc a, usize len, usize align);
 bool  alloc_resize(Alloc a, Slice mem, usize new_len, usize align);
 Slice alloc_remap(Alloc a, Slice mem, usize new_len, usize align);
 void  alloc_free(Alloc a, Slice mem, usize align);
+void  alloc_deinit(Alloc a);
 
 Alloc alloc_gpa(void);
-Alloc alloc_arena(usize cap);
+Alloc alloc_arena(void *ctx);
 Alloc alloc_page(void);
 
 #endif
