@@ -17,8 +17,13 @@
 #ifndef PERATIC_BOOL_H
 #define PERATIC_BOOL_H
 
+/* ==========================================================================
+ * Bool type and value
+ *
+ * Readable bool type and value
+ * ========================================================================== */
 typedef _Bool bool;
-#define true 1
-#define false 0
+#define true 1  /* true  */
+#define false 0 /* false */
 
 #endif

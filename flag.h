@@ -17,7 +17,13 @@
 #ifndef PERATIC_FLAG_H
 #define PERATIC_FLAG_H
 
-#define EXIT_SUCCESS 0
-#define EXIT_FAILURE 1
+/* ==========================================================================
+ * Return flags
+ *
+ * Readable flags for program return.
+ * ========================================================================== */
+
+#define EXIT_SUCCESS 0 /* The program completed successfully */
+#define EXIT_FAILURE 1 /* The program completed with failure */
 
 #endif
