@@ -98,6 +98,52 @@ typedef struct {
 } Arena_Ctx;
 
 /* ==========================================================================
+ * Free_Blk
+ *
+ * Intrusive free-block node for the general-purpose allocator.  When a
+ * block is free, its first bytes store a pointer to the next free block
+ * in the same size class.  When the block is in use, the same memory
+ * holds user data — they are mutually exclusive.
+ * ========================================================================== */
+
+typedef struct Free_Blk Free_Blk;
+struct Free_Blk {
+    Free_Blk *next;
+};
+
+/* ==========================================================================
+ * GPA_Pg
+ *
+ * A page carved into equal-sized blocks for a single size class.  All
+ * GPA_Pg nodes are chained together so deinit can release every page
+ * in one walk.
+ * ========================================================================== */
+
+typedef struct GPA_Pg GPA_Pg;
+struct GPA_Pg {
+    GPA_Pg *next;
+    Slice   mem;
+    u32     blksz;
+};
+
+#define GPA_MIN_SZ   16
+#define GPA_NUM_CLS  12
+
+/* ==========================================================================
+ * GPA_Ctx
+ *
+ * General-purpose allocator state.  free_lists[] holds one per-size-class
+ * intrusive free list; pglist chains every allocated page for bulk release
+ * at deinit time.  Caller zero-initialises an instance and passes it to
+ * alloc_gpa().
+ * ========================================================================== */
+
+typedef struct {
+    Free_Blk *free_lists[GPA_NUM_CLS];
+    GPA_Pg   *pglist;
+} GPA_Ctx;
+
+/* ==========================================================================
  * alloc_alloc
  *
  * Dispatches to the concrete allocator's alloc() vtable entry.
@@ -215,16 +261,31 @@ void alloc_deinit(Alloc a);
 /* ==========================================================================
  * alloc_gpa
  *
- * Returns a general-purpose allocator.
+ * Returns a general-purpose allocator backed by size-class free lists.
+ * Small allocations are carved from OS pages and recycled via intrusive
+ * Free_Blk chains; allocations larger than half the system page size are
+ * forwarded directly to alloc_page().
+ *
+ * Parameters
+ *   ctx - [in,out] pointer to a zero-initialized GPA_Ctx.  The GPA stores
+ *         its internal state here; the caller must keep this object alive
+ *         for the lifetime of the allocator.
  *
  * Return Value
  *   An Alloc suitable for arbitrary allocation patterns.
+ *
+ * Example
+ *   GPA_Ctx gctx = {0};
+ *   Alloc g = alloc_gpa(&gctx);
+ *   Slice buf = alloc_alloc(g, 1024, 8);
+ *   alloc_free(g, buf, 8);
+ *   alloc_deinit(g);
  *
  * See Also
  *   alloc_arena, alloc_page
  * ========================================================================== */
 
-Alloc alloc_gpa(void);
+Alloc alloc_gpa(void *ctx);
 
 /* ==========================================================================
  * alloc_arena

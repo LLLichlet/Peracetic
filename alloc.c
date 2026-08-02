@@ -316,6 +316,141 @@ Alloc alloc_arena(void *ctx)
     return a;
 }
 
+// gpa
+
+static usize gpa_szclass(usize len, usize align) {
+    usize sz = len > GPA_MIN_SZ ? len : GPA_MIN_SZ;
+    if (align > sz) sz = align;
+    sz--;
+    sz |= sz >> 1;
+    sz |= sz >> 2;
+    sz |= sz >> 4;
+    sz |= sz >> 8;
+    sz |= sz >> 16;
+    sz |= sz >> 32;
+    sz++;
+    return sz;
+}
+
+static u32 gpa_clsidx(usize sz) {
+    u32 idx = 0;
+    while (sz > GPA_MIN_SZ) { sz >>= 1; idx++; }
+    return idx;
+}
+
+static void gpa_carve(GPA_Ctx *ctx, usize blksz) {
+    Alloc pg    = alloc_page();
+    usize pg_sz = page_sz();
+    Slice pgmem = alloc_alloc(pg, pg_sz, pg_sz);
+    if (!pgmem.ptr) return;
+
+    GPA_Pg *pg_hdr = (GPA_Pg *)pgmem.ptr;
+    pg_hdr->next   = ctx->pglist;
+    pg_hdr->mem    = pgmem;
+    pg_hdr->blksz  = (u32)blksz;
+    ctx->pglist    = pg_hdr;
+
+    u32   idx  = gpa_clsidx(blksz);
+    usize off  = align_up(sizeof(GPA_Pg), blksz);
+    usize room = pgmem.len - off;
+    usize n    = room / blksz;
+
+    for (usize i = 0; i < n; i++) {
+        Free_Blk *f = (Free_Blk *)(pgmem.ptr + off + i * blksz);
+        f->next = ctx->free_lists[idx];
+        ctx->free_lists[idx] = f;
+    }
+}
+
+static Slice gpa_alloc(void *ctx, usize len, usize align) {
+    GPA_Ctx *c = (GPA_Ctx *)ctx;
+    usize sz   = gpa_szclass(len, align);
+
+    if (sz > page_sz() / 2) {
+        return alloc_alloc(alloc_page(), len, align);
+    }
+
+    u32 idx = gpa_clsidx(sz);
+
+alloc:
+    if (c->free_lists[idx]) {
+        Free_Blk *blk = c->free_lists[idx];
+        c->free_lists[idx] = blk->next;
+        return (Slice){.ptr = (u8 *)blk, .len = sz};
+    }
+
+    gpa_carve(c, sz);
+    if (c->free_lists[idx]) goto alloc;
+    return NULL_SLICE;
+}
+
+static bool gpa_resize(void *ctx, Slice mem, usize new_len, usize align) {
+    (void)ctx;
+    (void)mem;
+    (void)new_len;
+    (void)align;
+    return false;
+}
+
+static void gpa_free(void *ctx, Slice mem, usize align) {
+    (void)align;
+    if (!mem.ptr) return;
+
+    usize sz = mem.len;
+    if (sz > page_sz() / 2) {
+        alloc_free(alloc_page(), mem, align);
+        return;
+    }
+
+    GPA_Ctx *c = (GPA_Ctx *)ctx;
+    u32 idx    = gpa_clsidx(sz);
+
+    Free_Blk *blk  = (Free_Blk *)mem.ptr;
+    blk->next      = c->free_lists[idx];
+    c->free_lists[idx] = blk;
+}
+
+static Slice gpa_remap(void *ctx, Slice mem, usize new_len, usize align) {
+    Slice new_mem = gpa_alloc(ctx, new_len, align);
+    if (new_mem.ptr == NULL) return NULL_SLICE;
+
+    usize copy_len = mem.len < new_mem.len ? mem.len : new_mem.len;
+    for (usize i = 0; i < copy_len; i++) {
+        new_mem.ptr[i] = mem.ptr[i];
+    }
+
+    gpa_free(ctx, mem, align);
+    return new_mem;
+}
+
+static void gpa_deinit(void *ctx) {
+    GPA_Ctx *c = (GPA_Ctx *)ctx;
+    GPA_Pg  *pg = c->pglist;
+
+    while (pg != NULL) {
+        GPA_Pg *next = pg->next;
+        alloc_free(alloc_page(), pg->mem, page_sz());
+        pg = next;
+    }
+
+    c->pglist = NULL;
+    for (u32 i = 0; i < GPA_NUM_CLS; i++) {
+        c->free_lists[i] = NULL;
+    }
+}
+
+Alloc alloc_gpa(void *ctx) {
+    Alloc a = {
+        .ctx    = ctx,
+        .alloc  = gpa_alloc,
+        .resize = gpa_resize,
+        .remap  = gpa_remap,
+        .free   = gpa_free,
+        .deinit = gpa_deinit,
+    };
+    return a;
+}
+
 // dispatch
 
 Slice alloc_alloc(Alloc a, usize len, usize align)

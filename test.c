@@ -43,5 +43,14 @@ int main(void)
     alloc_resize(a, s, 8192, 1024);
     alloc_deinit(a);
 
+    GPA_Ctx gctx = {0};
+
+    Alloc g = alloc_gpa(&gctx);
+    Slice s1 = alloc_alloc(g, 100, 8);
+    alloc_alloc(g, 2000, 16);
+    alloc_free(g, s1, 8);
+    alloc_alloc(g, 100, 8);
+    alloc_deinit(g);
+
     return EXIT_SUCCESS;
 }
