@@ -219,6 +219,40 @@ bool alloc_resize(Alloc a, Slice mem, usize new_len, usize align);
 Slice alloc_remap(Alloc a, Slice mem, usize new_len, usize align);
 
 /* ==========================================================================
+ * alloc_realloc
+ *
+ * Tries to resize an allocation through three strategies in order:
+ *   1. alloc_resize — in-place grow/shrink.
+ *   2. alloc_remap — relocate the block, possibly with OS assistance
+ *      (e.g. mremap on Linux).
+ *   3. alloc + copy + free — brute-force fallback: allocate a fresh
+ *      block, copy the old contents, then free the old block.
+ *
+ * Each stage only runs if the previous one fails.  If all three fail,
+ * NULL_SLICE is returned and the original memory is left untouched.
+ *
+ * Parameters
+ *   a       - [in] allocator that owns mem.
+ *   mem     - [in] the allocation to resize.
+ *   new_len - [in] desired new size in bytes.
+ *   align   - [in] alignment requirement (must be a power of two).
+ *
+ * Return Value
+ *   A Slice covering the (possibly relocated) memory on success, or
+ *   NULL_SLICE on failure (in which case mem is still valid).
+ *
+ * Remarks
+ *   Only min(mem.len, new_len) bytes are preserved across relocation.
+ *   If mem.ptr is NULL this behaves like alloc_alloc (stage 1 and 2 are
+ *   skipped automatically because they require a valid allocation).
+ *
+ * See Also
+ *   alloc_alloc, alloc_resize, alloc_remap, alloc_free
+ * ========================================================================== */
+
+Slice alloc_realloc(Alloc a, Slice mem, usize new_len, usize align);
+
+/* ==========================================================================
  * alloc_free
  *
  * Dispatches to the concrete allocator's free() vtable entry.

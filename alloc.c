@@ -376,7 +376,10 @@ alloc:
     if (c->free_lists[idx]) {
         Free_Blk *blk = c->free_lists[idx];
         c->free_lists[idx] = blk->next;
-        return (Slice){.ptr = (u8 *)blk, .len = sz};
+        return (Slice){
+            .ptr = (u8 *)blk,
+            .len = sz
+        };
     }
 
     gpa_carve(c, sz);
@@ -466,6 +469,35 @@ bool alloc_resize(Alloc a, Slice mem, usize new_len, usize align)
 Slice alloc_remap(Alloc a, Slice mem, usize new_len, usize align)
 {
     return (*a.remap)(a.ctx, mem, new_len, align);
+}
+
+Slice alloc_realloc(Alloc a, Slice mem, usize new_len, usize align)
+{
+    if (alloc_resize(a, mem, new_len, align))
+    {
+        return mem;
+    }
+
+    Slice new_mem = alloc_remap(a, mem, new_len, align);
+    if (new_mem.ptr != NULL)
+    {
+        return new_mem;
+    }
+
+    new_mem = alloc_alloc(a, new_len, align);
+    if (new_mem.ptr == NULL)
+    {
+        return NULL_SLICE;
+    }
+
+    usize copy_len = mem.len < new_mem.len ? mem.len : new_mem.len;
+    for (usize i = 0; i < copy_len; i++)
+    {
+        new_mem.ptr[i] = mem.ptr[i];
+    }
+
+    alloc_free(a, mem, align);
+    return new_mem;
 }
 
 void alloc_free(Alloc a, Slice mem, usize align)
