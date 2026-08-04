@@ -1,5 +1,5 @@
 CC       := gcc
-CFLAGS   := -Wall -Wextra -Wpedantic -std=c99 -Iinclude -Iinclude/std
+CFLAGS   := -Wall -Wextra -std=c99 -Iinclude -Iinclude/std
 AR       := ar
 
 TMP_DIR  := $(CURDIR)/.tmp
