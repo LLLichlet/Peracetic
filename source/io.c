@@ -70,12 +70,12 @@ static void *stdin_raw(void)
 
 static i32 fd_write(void *ctx, const u8 *data, usize len)
 {
-    return (i32)write((int)(intptr_t)ctx, data, len);
+    return (i32)write((int)(isize)ctx, data, len);
 }
 
 static i32 fd_read(void *ctx, u8 *buf, usize len, usize *out_n)
 {
-    ssize_t n = read((int)(intptr_t)ctx, buf, len);
+    ssize_t n = read((int)(isize)ctx, buf, len);
     if (n < 0) {
         return -1;
     }
@@ -85,17 +85,17 @@ static i32 fd_read(void *ctx, u8 *buf, usize len, usize *out_n)
 
 static void *stdout_raw(void)
 {
-    return (void *)(intptr_t)1;
+    return (void *)(isize)1;
 }
 
 static void *stderr_raw(void)
 {
-    return (void *)(intptr_t)2;
+    return (void *)(isize)2;
 }
 
 static void *stdin_raw(void)
 {
-    return (void *)(intptr_t)0;
+    return (void *)(isize)0;
 }
 #endif
 

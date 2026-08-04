@@ -98,7 +98,7 @@ static i32 file_write_impl(void *ctx, const u8 *data, usize len)
 {
     File *f = (File *)ctx;
 
-    return (i32)write((int)(intptr_t)f->os_handle, data, len);
+    return (i32)write((int)(isize)f->os_handle, data, len);
 }
 
 static i32 file_read_impl(void *ctx, u8 *buf, usize len, usize *out_n)
@@ -106,7 +106,7 @@ static i32 file_read_impl(void *ctx, u8 *buf, usize len, usize *out_n)
     File *f = (File *)ctx;
     ssize_t n;
 
-    n = read((int)(intptr_t)f->os_handle, buf, len);
+    n = read((int)(isize)f->os_handle, buf, len);
     if (n < 0) {
         return -1;
     }
@@ -147,13 +147,13 @@ i32 file_open(File *self, String_View path, i32 flags)
         return -1;
     }
 
-    self->os_handle = (void *)(intptr_t)fd;
+    self->os_handle = (void *)(isize)fd;
     return 0;
 }
 
 void file_close(File *self)
 {
-    close((int)(intptr_t)self->os_handle);
+    close((int)(isize)self->os_handle);
 }
 #endif
 

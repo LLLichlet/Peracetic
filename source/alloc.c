@@ -89,6 +89,7 @@ static Slice page_remap(void *ctx, Slice mem, usize new_len, usize align)
 }
 
 #else /* unix */
+#define _GNU_SOURCE 1
 #include <sys/mman.h>
 #include <unistd.h>
 
