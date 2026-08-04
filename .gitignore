@@ -1,5 +1,4 @@
-/target
+/source/*.o
 *.exe
-*.dll
 *.a
-*.o
+/.tmp

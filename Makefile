@@ -1,5 +1,5 @@
 CC       := gcc
-CFLAGS   := -Wall -Wextra -Wpedantic -std=c99
+CFLAGS   := -Wall -Wextra -Wpedantic -std=c99 -Iinclude -Iinclude/std
 AR       := ar
 
 TMP_DIR  := $(CURDIR)/.tmp
@@ -7,44 +7,48 @@ export TMP  := $(TMP_DIR)
 export TEMP := $(TMP_DIR)
 
 LIB      := libperacetic.a
-OBJS     := str.o io.o alloc.o file.o
+SRC_DIR  := source
+HDR_DIR  := include/std
+EX_DIR   := example
+OBJS     := $(SRC_DIR)/str.o $(SRC_DIR)/io.o $(SRC_DIR)/alloc.o $(SRC_DIR)/file.o
+EXAMPLES := $(EX_DIR)/str_basic.exe $(EX_DIR)/io_write.exe \
+            $(EX_DIR)/file_read.exe $(EX_DIR)/alloc_basic.exe
 
-.PHONY: all lib run clean clean-all
+.PHONY: all lib examples clean clean-all
 
-all: test.exe
+all: lib examples
 
 lib: $(LIB)
 
-int.h: gen_int.py
+examples: $(EXAMPLES)
+
+$(HDR_DIR)/int.h: $(SRC_DIR)/gen_int.py
 	@mkdir -p $(TMP_DIR)
-	python gen_int.py --cc $(CC) --out $@
+	python $(SRC_DIR)/gen_int.py --cc $(CC) --out $@
 
 $(LIB): $(OBJS)
 	$(AR) rcs $@ $^
 
-str.o: str.c str.h slice.h int.h bool.h
+$(SRC_DIR)/str.o: $(SRC_DIR)/str.c $(HDR_DIR)/str.h $(HDR_DIR)/slice.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-io.o: io.c io.h str.h int.h bool.h slice.h
+$(SRC_DIR)/io.o: $(SRC_DIR)/io.c $(HDR_DIR)/io.h $(HDR_DIR)/str.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h $(HDR_DIR)/slice.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-alloc.o: alloc.c alloc.h slice.h int.h bool.h
+$(SRC_DIR)/alloc.o: $(SRC_DIR)/alloc.c $(HDR_DIR)/alloc.h $(HDR_DIR)/slice.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-file.o: file.c file.h io.h str.h int.h bool.h slice.h
+$(SRC_DIR)/file.o: $(SRC_DIR)/file.c $(HDR_DIR)/file.h $(HDR_DIR)/io.h $(HDR_DIR)/str.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h $(HDR_DIR)/slice.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-test.exe: test.c $(LIB)
+$(EX_DIR)/%.exe: $(EX_DIR)/%.c $(LIB)
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) $< -L. -lperacetic -o $@
 
-run: test.exe
-	./test.exe
-
 clean:
-	rm -f $(OBJS) $(LIB) test.exe
+	rm -f $(OBJS) $(LIB) $(EXAMPLES)
 	rm -rf $(TMP_DIR)
