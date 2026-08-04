@@ -7,7 +7,7 @@ export TMP  := $(TMP_DIR)
 export TEMP := $(TMP_DIR)
 
 LIB      := libperacetic.a
-OBJS     := str.o io.o alloc.o
+OBJS     := str.o io.o alloc.o file.o
 
 .PHONY: all lib run clean clean-all
 
@@ -31,6 +31,10 @@ io.o: io.c io.h str.h int.h bool.h slice.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 alloc.o: alloc.c alloc.h slice.h int.h bool.h
+	@mkdir -p $(TMP_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+file.o: file.c file.h io.h str.h int.h bool.h slice.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
