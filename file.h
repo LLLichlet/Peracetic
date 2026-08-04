@@ -56,9 +56,9 @@
  *   FILE_APPEND            — seek to end before each write.
  *
  * Common combinations:
- *   file_open(&f, "data.txt", FILE_READ)
- *   file_open(&f, "out.txt",  FILE_WRITE | FILE_CREATE | FILE_TRUNC)
- *   file_open(&f, "log.txt",  FILE_WRITE | FILE_CREATE | FILE_APPEND)
+ *   file_open(&f, sv_from_cstr("data.txt"), FILE_READ)
+ *   file_open(&f, sv_from_cstr("out.txt"),  FILE_WRITE | FILE_CREATE | FILE_TRUNC)
+ *   file_open(&f, sv_from_cstr("log.txt"),  FILE_WRITE | FILE_CREATE | FILE_APPEND)
  * ========================================================================== */
 
 #define FILE_READ   (1 << 0)
