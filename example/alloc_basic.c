@@ -1,7 +1,7 @@
 #include <std/alloc.h>
 #include <std/flag.h>
 #include <std/io.h>
-#include <std/str.h>
+#include <std/sv.h>
 
 int main(void)
 {

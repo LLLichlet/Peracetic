@@ -41,7 +41,7 @@
 #define PERATIC_FILE_H
 
 #include "int.h"
-#include "str.h"
+#include "sv.h"
 #include "io.h"
 
 /* ==========================================================================

@@ -18,7 +18,7 @@
  * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
  * |  P e r a c e t i c                                                         |
  * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- * str.h — string view operations.
+ * sv.h — string view operations.
  *
  * String_View is a non-owning reference to a contiguous sequence of u8 bytes.
  * It consists of a pointer and a length, making it safe to pass around without
@@ -39,8 +39,8 @@
  *
  * +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
  */
-#ifndef PERATIC_STR_H
-#define PERATIC_STR_H
+#ifndef PERATIC_SV_H
+#define PERATIC_SV_H
 
 #include "int.h"
 #include "bool.h"

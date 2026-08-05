@@ -14,7 +14,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "str.h"
+#include "sv.h"
 
 static usize char_ptr_len(const u8 *ptr)
 {

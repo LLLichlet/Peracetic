@@ -1,6 +1,6 @@
 #include <std/file.h>
 #include <std/io.h>
-#include <std/str.h>
+#include <std/sv.h>
 #include <std/flag.h>
 
 int main(void)

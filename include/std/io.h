@@ -35,7 +35,7 @@
 #define PERATIC_IO_H
 
 #include "int.h"
-#include "str.h"
+#include "sv.h"
 
 /* ==========================================================================
  * Io_Writer
