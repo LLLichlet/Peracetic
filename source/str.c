@@ -144,3 +144,22 @@ String_View sb_view(String_Buffer sb)
     String_View sv = { .ptr = sb.ptr, .len = sb.len };
     return sv;
 }
+
+static i32 sb_write(void *ctx, const u8 *data, usize len)
+{
+    String_Buffer *sb = (String_Buffer *)ctx;
+    String_View sv = {
+        .ptr = (u8 *)data,
+        .len = len
+    };
+    return sb_append_sv(sb, sv) ? (i32)len : -1;
+}
+
+Io_Writer sb_writer(String_Buffer *sb)
+{
+    Io_Writer w = {
+        .ctx = sb,
+        .write_fn = sb_write 
+    };
+    return w;
+}

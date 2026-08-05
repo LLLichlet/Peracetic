@@ -42,6 +42,7 @@
 #include "alloc.h"
 #include "bool.h"
 #include "int.h"
+#include "io.h"
 #include "sv.h"
 
 /* ==========================================================================
@@ -335,5 +336,32 @@ bool sb_reserve(String_Buffer *out, usize len);
  * ========================================================================== */
 
 String_View sb_view(String_Buffer sb);
+
+/* ==========================================================================
+ * sb_writer
+ *
+ * Returns an Io_Writer that appends to a String_Buffer.
+ *
+ * Parameters
+ *   sb - [in] pointer to a valid (non-NULL_SB) String_Buffer.
+ *
+ * Return Value
+ *   An Io_Writer whose write_fn calls sb_append_sv().
+ *
+ * Remarks
+ *   The String_Buffer must outlive any use of the returned Io_Writer.
+ *   On allocation failure the writer returns -1; otherwise it returns
+ *   the number of bytes written.
+ *
+ * Example
+ *   String_Buffer sb = sb_init(alloc_gpa(&gctx));
+ *   Io_Writer w = sb_writer(&sb);
+ *   iw_write(w, sv_from_cstr("hello"));
+ *
+ * See Also
+ *   sb_append_sv, iw_write
+ * ========================================================================== */
+
+Io_Writer sb_writer(String_Buffer *sb);
 
 #endif

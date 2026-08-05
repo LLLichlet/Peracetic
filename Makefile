@@ -45,7 +45,7 @@ $(SRC_DIR)/file.o: $(SRC_DIR)/file.c $(HDR_DIR)/file.h $(HDR_DIR)/io.h $(HDR_DIR
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(SRC_DIR)/str.o: $(SRC_DIR)/str.c $(HDR_DIR)/str.h $(HDR_DIR)/alloc.h $(HDR_DIR)/sv.h $(HDR_DIR)/slice.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h
+$(SRC_DIR)/str.o: $(SRC_DIR)/str.c $(HDR_DIR)/str.h $(HDR_DIR)/alloc.h $(HDR_DIR)/io.h $(HDR_DIR)/sv.h $(HDR_DIR)/slice.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
