@@ -10,7 +10,7 @@ LIB      := libperacetic.a
 SRC_DIR  := source
 HDR_DIR  := include/std
 EX_DIR   := example
-OBJS     := $(SRC_DIR)/sv.o $(SRC_DIR)/io.o $(SRC_DIR)/alloc.o $(SRC_DIR)/file.o
+OBJS     := $(SRC_DIR)/sv.o $(SRC_DIR)/io.o $(SRC_DIR)/alloc.o $(SRC_DIR)/file.o $(SRC_DIR)/str.o
 EXAMPLES := $(EX_DIR)/str_basic.exe $(EX_DIR)/io_write.exe \
             $(EX_DIR)/file_read.exe $(EX_DIR)/alloc_basic.exe
 
@@ -42,6 +42,10 @@ $(SRC_DIR)/alloc.o: $(SRC_DIR)/alloc.c $(HDR_DIR)/alloc.h $(HDR_DIR)/slice.h $(H
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(SRC_DIR)/file.o: $(SRC_DIR)/file.c $(HDR_DIR)/file.h $(HDR_DIR)/io.h $(HDR_DIR)/sv.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h $(HDR_DIR)/slice.h
+	@mkdir -p $(TMP_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(SRC_DIR)/str.o: $(SRC_DIR)/str.c $(HDR_DIR)/str.h $(HDR_DIR)/alloc.h $(HDR_DIR)/sv.h $(HDR_DIR)/slice.h $(HDR_DIR)/int.h $(HDR_DIR)/bool.h
 	@mkdir -p $(TMP_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
