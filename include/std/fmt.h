@@ -20,6 +20,7 @@
 #include "int.h"
 #include "io.h"
 #include "sv.h"
+#include "va.h"
 
 typedef struct {
     u8 spec;            /* 'd', 'x', 's', 'f', ... */
@@ -42,5 +43,7 @@ Fmt fmt_u64(u64 val);
 Fmt fmt_sv(String_View sv);
 Fmt fmt_bool(bool val);
 Fmt fmt_ptr(const void *ptr);
+
+i32 iw_writef(Io_Writer w, String_View fmt, ...);
 
 #endif
